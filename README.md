@@ -6,8 +6,8 @@ Jednoduchý offline program v Go, který ze zdrojového souboru `2G` vybere náh
 
 1. Otevře zdrojový soubor `2G` a ověří, že jeho velikost je alespoň `chunkSize` (`10 MiB`).
 2. Vybere náhodný `offset` tak, aby se do konce souboru vešel celý blok dat, a načte ho do bufferu přes `f.ReadAt`.
-3. Zahájí název výstupního souboru prefixem `chunk-s<offset>`.
-4. V náhodném počtu cyklů (`1` až `maxCycles`, výchozí `25`) náhodně vybírá operace:
+3. Založí výstupní soubor s prefixem `chunk-s<offset>`.
+4. V náhodném počtu cyklů náhodně vybírá operace:
    - `nic` – přeskočí se a do názvu se nezapisuje.
    - `b` – obrátí pořadí bajtů v bufferu (`backwards`) a připíše `b`.
    - `r<1..7>` – provede kruhovou bitovou rotaci celého bufferu doleva o `1` až `7` bitů a připíše `r<shift>`.

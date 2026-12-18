@@ -7,7 +7,7 @@ A simple offline program written in Go that selects a random offset from a sourc
 1. Opens the source file (`2G`) and verifies that its size is at least `chunkSize` (`10 MiB`).
 2. Selects a random `offset` such that a full block of data fits before the end of the file, and reads it into a buffer using `f.ReadAt`.
 3. Initializes the output filename with the prefix `chunk-s<offset>`.
-4. Performs a random number of cycles (`1` to `maxCycles`, defaulting to `25`), randomly selecting operations during each cycle:
+4. Performs a random number of cycles, randomly selecting operations during each cycle:
    - `nic` – skipped (not added to the filename).
    - `b` – reverses the order of bytes in the buffer (`backwards`) and appends `b` to the filename.
    - `r<1..7>` – performs a circular bitwise rotation of the entire buffer to the left by `1` to `7` bits and appends `r<shift>` to the filename.
