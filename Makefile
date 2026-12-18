@@ -20,18 +20,18 @@ run: build
 	@./$(BINARY)
 
 ent:
-	@if [ -z "$(ENT)" ]; then \
+	@if ! command -v ent >/dev/null 2>&1; then \
 		echo "Error: 'ent' binary not found in PATH."; \
-		echo "Install 'ent' binary (e.g. Debian/Ubuntu: sudo apt install ent) and retry."; \
+		echo "Install it (e.g. Debian/Ubuntu: sudo apt install ent) and retry."; \
 		exit 1; \
 	fi
-	@echo "Testing chunks with ent..."
-	@files=$$(ls -1 chunk-* 2>/dev/null || true); \
-	if [ -z "$$files" ]; then \
+	@set -- chunk-*; \
+	if [ ! -e "$$1" ]; then \
 		echo "No chunk-* files found."; \
 		exit 1; \
 	fi; \
-	for f in $$files; do \
+	echo "Testing chunks with ent..."; \
+	for f in "$$@"; do \
 		echo "=== $$f ==="; \
 		ent "$$f"; \
 	done
