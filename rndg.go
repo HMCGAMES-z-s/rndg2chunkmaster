@@ -11,7 +11,7 @@ import (
 const (
 	inputFile = "2G"
 	chunkSize = 10 * 1024 * 1024 // 10 MiB
-	maxCycles = 25
+	maxCycles = 40
 )
 
 func main() {
@@ -29,7 +29,7 @@ func main() {
 		panic("soubor 2G je menší než 10 MB")
 	}
 
-	// Náhodný offset tak, aby se vešlo celých 10 MB
+	// random offset to ensure the full buffer fits
 	offset := rand.Int64N(info.Size() - chunkSize + 1)
 	buf := make([]byte, chunkSize)
 	if _, err := f.ReadAt(buf, offset); err != nil {
@@ -40,23 +40,27 @@ func main() {
 	fmt.Fprintf(&name, "chunk-s%d", offset)
 
 	lastOp := 0
-	cycles := rand.IntN(maxCycles) + 1
+	cycles := rand.IntN(maxCycles) + 10
 	for range cycles {
 		op := rand.IntN(4)
-		if op == 0 || op == lastOp { // nic nebo opakování stejné operace po sobě
+		// nothing, or repeating the same operation consecutively
+		if op == 0 || op == lastOp {
 			continue
 		}
 		lastOp = op
 
 		switch op {
-		case 1: // b – obrácení bufferu (backwards)
+		case 1:
+			// b – reversing the buffer = [B]ackwards
 			slices.Reverse(buf)
 			name.WriteByte('b')
-		case 2: // r=1..7 – kruhová bitová rotace celého 10 MB bufferu doleva
+		case 2:
+			// r=1..7 – circular bitwise left [R]otation of the entire buffer
 			shift := uint(rand.IntN(7) + 1)
-			rotateLeftBits(buf, shift)
+			rotateBits(buf, shift)
 			fmt.Fprintf(&name, "r%d", shift)
-		case 3: // x=1..255 – XOR každého bajtu
+		case 3:
+			// x=1..255 - [X]OR each byte
 			xorVal := byte(rand.IntN(255) + 1)
 			for i := range buf {
 				buf[i] ^= xorVal
@@ -69,12 +73,12 @@ func main() {
 	if err := os.WriteFile(outFile, buf, 0644); err != nil {
 		panic(err)
 	}
-	fmt.Println("Vytvořen soubor:", outFile)
+	fmt.Println("File saved:", outFile)
 }
 
-// rotateLeftBits posune celý buffer jako jeden souvislý kruhový bitový řetězec o k bitů (1..7).
-// Nejvyšší bity prvního bajtu se přesunou na nejnižší pozice posledního bajtu.
-func rotateLeftBits(buf []byte, k uint) {
+// rotateBits - shifts the entire buffer—treated as a single continuous circular bit string—by k bits (1..7).
+// The most significant bits of the first byte are moved to the least significant positions of the last byte.
+func rotateBits(buf []byte, k uint) {
 	carry := buf[0] >> (8 - k)
 	for i := 0; i < len(buf)-1; i++ {
 		buf[i] = (buf[i] << k) | (buf[i+1] >> (8 - k))
