@@ -7,7 +7,7 @@ BINARY := rndg
 all: help
 
 help:
-	@echo "\nUsage: make [build | run]"
+	@echo "Usage:\n\tmake [build | run]\n"
 
 build:
 	@echo "Building $(BINARY)..."

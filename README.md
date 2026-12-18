@@ -23,13 +23,13 @@ Jednoduchý offline program v Go, který ze zdrojového souboru `2G` vybere náh
 Spuštění:
 
 ```bash
-go run main.go
+make run
 ```
 
 Nebo sestavení binárky:
 
 ```bash
-go build -o rndg .
+make build
 ./rndg
 ```
 
